@@ -10,7 +10,7 @@ Only the latest release is supported.
 
 | Destination | What is sent | When |
 |---|---|---|
-| VirusTotal | URL identifiers, domains, file hashes | Its key is set |
+| VirusTotal | URLs (base64-encoded), domains, file hashes | Its key is set |
 | AbuseIPDB | Public IP addresses | Its key is set |
 | URLhaus | URLs, domains, IPs, file hashes | Its key is set |
 | AI provider | Structured findings: headers, defanged links, file names, matched phrases, reputation | Its key is set |
