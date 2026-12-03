@@ -1,0 +1,22 @@
+Return-Path: <elena.marsh.office@postbox-mail.test>
+Received: from mx.brightfen.example (10.20.0.5 [10.20.0.5]) by mail.brightfen.example with ESMTPS; Wed, 18 Nov 2026 16:31:22 +0000
+Received: from out3.postbox-mail.test (out3.postbox-mail.test [192.0.2.146]) by mx.brightfen.example with ESMTPS; Wed, 18 Nov 2026 16:31:20 +0000
+Authentication-Results: mx.brightfen.example; spf=pass smtp.mailfrom=postbox-mail.test; dkim=pass header.d=postbox-mail.test; dmarc=pass header.from=postbox-mail.test
+From: "Elena Marsh" <elena.marsh.office@postbox-mail.test>
+To: tom.okafor@brightfen.example
+Reply-To: "Elena Marsh" <e.marsh@executive-desk.test>
+Subject: Quick favour before my flight
+Date: Wed, 18 Nov 2026 16:31:20 +0000
+Message-ID: <7c20de19@postbox-mail.test>
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+Hi Tom,
+
+Are you at your desk? I need you to process a payment to a new supplier before end of
+day. It is a wire transfer of 18,400 and I will send the new bank details once you reply.
+
+I am boarding soon and cannot take calls. Please keep this confidential until it is done.
+
+Elena

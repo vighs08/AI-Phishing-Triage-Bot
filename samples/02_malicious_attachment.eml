@@ -1,0 +1,43 @@
+Return-Path: <dispatch@parcelwren-tracking.test>
+Received: from mx.brightfen.example (10.20.0.5 [10.20.0.5]) by mail.brightfen.example with ESMTPS; Tue, 17 Nov 2026 13:47:05 +0000
+Received: from mail.parcelwren-tracking.test (mail.parcelwren-tracking.test [198.51.100.23]) by mx.brightfen.example with ESMTPS; Tue, 17 Nov 2026 13:47:02 +0000
+Authentication-Results: mx.brightfen.example; spf=pass smtp.mailfrom=parcelwren-tracking.test; dkim=none; dmarc=none header.from=parcelwren-tracking.test
+From: "Parcelwren Delivery" <dispatch@parcelwren-tracking.test>
+To: accounts@brightfen.example
+Subject: Parcel PW-5520917 held: final notice
+Date: Tue, 17 Nov 2026 13:47:02 +0000
+Message-ID: <pw5520917@parcelwren-tracking.test>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_02_malicious_attachment_0"
+
+--=_02_malicious_attachment_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+We could not deliver parcel PW-5520917. Open the attached form and enable content
+to confirm your address, or the parcel will be returned to sender.
+
+Track it here: http://198.51.100.24/track/PW-5520917
+
+Parcelwren Delivery
+
+--=_02_malicious_attachment_0
+Content-Type: application/vnd.ms-word.document.macroEnabled.12
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Redelivery_Form.docm"
+MIME-Version: 1.0
+
+SGFybWxlc3Mgc2FtcGxlIHRleHQuIFRoaXMgaXMgbm90IGEgcmVhbCBXb3JkIGRvY3VtZW50IGFuZCBjb250YWlucyBubyBtYWNyby4K
+
+--=_02_malicious_attachment_0
+Content-Type: application/zip
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Delivery_Label.zip"
+MIME-Version: 1.0
+
+UEsDBBQAAAAAAABocV0512HTMgAAADIAAAAVAAAARGVsaXZlcnlfTGFiZWwucGRmLmpzLy8gSGFybWxlc3Mgc2FtcGxlIHRleHQuIFRoZXJlIGlzIG5vIHNjcmlwdCBoZXJlLgpQSwECFAMUAAAAAAAAaHFdOddh0zIAAAAyAAAAFQAAAAAAAAAAAAAAgAEAAAAARGVs
+aXZlcnlfTGFiZWwucGRmLmpzUEsFBgAAAAABAAEAQwAAAGUAAAAAAA==
+
+--=_02_malicious_attachment_0--

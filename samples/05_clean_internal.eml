@@ -1,0 +1,35 @@
+Return-Path: <servicedesk@brightfen.example>
+Received: from mx.brightfen.example (10.20.0.5 [10.20.0.5]) by mail.brightfen.example with ESMTPS; Fri, 20 Nov 2026 10:05:34 +0000
+Received: from relay.brightfen.example (relay.brightfen.example [10.20.0.14]) by mx.brightfen.example with ESMTPS; Fri, 20 Nov 2026 10:05:33 +0000
+Authentication-Results: mx.brightfen.example; spf=pass smtp.mailfrom=brightfen.example; dkim=pass header.d=brightfen.example; dmarc=pass header.from=brightfen.example
+From: "Brightfen IT Service Desk" <servicedesk@brightfen.example>
+To: all-staff@brightfen.example
+Subject: Planned VPN maintenance on Saturday: action required for remote staff
+Date: Fri, 20 Nov 2026 10:05:33 +0000
+Message-ID: <chg-0417@brightfen.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="=_05_clean_internal_0"
+
+--=_05_clean_internal_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hi all,
+
+The VPN will be unavailable on Saturday 21 November from 06:00 to 09:00 UTC.
+Remote staff should disconnect before then. Afterwards, sign in as normal.
+
+We will never ask for your password by email. The full schedule is attached and on the
+intranet: https://intranet.brightfen.example/changes/CHG-0417
+
+IT Service Desk
+
+--=_05_clean_internal_0
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="CHG-0417_schedule.pdf"
+MIME-Version: 1.0
+
+SGFybWxlc3Mgc2FtcGxlIHRleHQgc3RhbmRpbmcgaW4gZm9yIHRoZSBtYWludGVuYW5jZSBzY2hlZHVsZSBQREYuCg==
+
+--=_05_clean_internal_0--

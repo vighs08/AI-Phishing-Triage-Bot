@@ -1,0 +1,40 @@
+Return-Path: <bounces+18834@sendwell.example>
+Received: from mx.brightfen.example (10.20.0.5 [10.20.0.5]) by mail.brightfen.example with ESMTPS; Thu, 19 Nov 2026 07:00:12 +0000
+Received: from o12.sendwell.example (o12.sendwell.example [192.0.2.31]) by mx.brightfen.example with ESMTPS; Thu, 19 Nov 2026 07:00:10 +0000
+Authentication-Results: mx.brightfen.example; spf=pass smtp.mailfrom=sendwell.example; dkim=pass header.d=fernwick.example; dmarc=pass header.from=fernwick.example
+From: "The Fernwick Gazette" <hello@fernwick.example>
+To: priya.nair@brightfen.example
+Reply-To: hello@fernwick.example
+Subject: The Fernwick Gazette: five autumn recipes worth your weekend
+Date: Thu, 19 Nov 2026 07:00:10 +0000
+Message-ID: <issue-212@fernwick.example>
+List-Unsubscribe: <https://click.sendwell.example/u/18834>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_04_clean_newsletter_0"
+
+--=_04_clean_newsletter_0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+The Fernwick Gazette, issue 212
+
+Five autumn recipes worth your weekend:
+https://www.fernwick.example/issue/212
+
+Our cookbook offer ends on Sunday, so order soon.
+
+Unsubscribe: https://click.sendwell.example/u/18834
+
+--=_04_clean_newsletter_0
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<html><body><h1>The Fernwick Gazette</h1>
+<p>Five autumn recipes worth your weekend.</p>
+<p><a href="https://click.sendwell.example/c/212-1">Read the issue</a></p>
+<p>Our cookbook offer ends on Sunday, so <a href="https://click.sendwell.example/c/212-2">order soon</a>.</p>
+<p><a href="https://click.sendwell.example/u/18834">Unsubscribe</a></p>
+</body></html>
+
+--=_04_clean_newsletter_0--
