@@ -1,0 +1,32 @@
+# Colours mirror src/inboxverdict/theme.py. tests/test_ui.py fails if they drift apart.
+[theme]
+base = "dark"
+primaryColor = "#38BDF8"
+backgroundColor = "#0B1220"
+secondaryBackgroundColor = "#111A2B"
+textColor = "#E6EDF7"
+borderColor = "#26344E"
+dataframeBorderColor = "#26344E"
+dataframeHeaderBackgroundColor = "#18243A"
+font = "Inter"
+baseRadius = "8px"
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/Inter.woff2"
+weight = "100 900"
+style = "normal"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+# Reports contain sensitive data, so the UI listens on this machine only.
+address = "localhost"
+enableStaticServing = true
+maxUploadSize = 25

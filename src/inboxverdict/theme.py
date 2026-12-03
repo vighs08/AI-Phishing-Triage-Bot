@@ -68,3 +68,15 @@ LOGO_SVG = (
 
 def logo(size: int) -> str:
     return LOGO_SVG.format(size=size)
+
+
+def standalone_logo(size: int = 32) -> str:
+    """The logo as an SVG document in the accent colour."""
+    svg = logo(size).replace("currentColor", DARK["accent"])
+    return svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ')
+
+
+def logo_image(size: int) -> str:
+    """The logo as an <img>, because Streamlit strips inline SVG."""
+    encoded = base64.b64encode(standalone_logo(size).encode()).decode("ascii")
+    return f'<img src="data:image/svg+xml;base64,{encoded}" width="{size}" height="{size}" alt="">'
