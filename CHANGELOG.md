@@ -1,0 +1,17 @@
+# Changelog
+
+This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org).
+
+## [1.0.0] - 2026-12-04
+
+### Added
+
+- `.eml` parser for headers, authentication results, hidden links and attachments
+- 16 explainable heuristic rules and a 0 to 100 risk score
+- VirusTotal, AbuseIPDB and URLhaus lookups with caching and rate limits
+- AI verdict through the Anthropic API or any OpenAI-compatible endpoint, with token cost per email
+- One-page incident report in HTML, PDF, Markdown and JSON
+- Command line, Streamlit dashboard and one-command demo
+- Five fictional sample emails with simulated reputation data
+
+[1.0.0]: https://github.com/vighs08/inboxverdict/releases/tag/v1.0.0
