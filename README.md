@@ -9,7 +9,7 @@
 **InboxVerdict turns a reported `.eml` file into a one-page incident report: indicators, reputation, ATT&CK mapping, a verdict with its reasoning, and next steps.**
 
 <!-- Replace with docs/demo.gif once recorded. See DEMO_SCRIPT.md. -->
-![InboxVerdict dashboard showing a malicious verdict with its evidence](docs/screenshots/dashboard.png)
+![InboxVerdict landing page with a fictional phishing email and the points each finding adds](docs/screenshots/landing.png)
 
 ## The problem
 
@@ -53,7 +53,7 @@ This triages five fictional emails, writes the reports to `out/demo/` and opens 
 
 ### Check a whole inbox
 
-In the dashboard, choose **Check my inbox** and sign in with your address and an [app password](https://myaccount.google.com/apppasswords). It triages up to 500 of the newest emails over IMAP and lists the ones that need attention.
+Open **Triage**, choose **Check my inbox** and sign in with your address and an [app password](https://myaccount.google.com/apppasswords). It triages up to 500 of the newest emails over IMAP and lists the ones that need attention.
 
 - The mailbox is opened read-only: nothing is deleted, moved or marked as read.
 - Rules only by default, so nothing about your mail leaves your machine. Using your API keys is a separate tick box.
@@ -92,7 +92,11 @@ More detail: [architecture](docs/architecture.md) and [design decisions](docs/de
 
 ## Example output
 
-See the [sample PDF report](docs/sample-report.pdf), or the same report as a page:
+| Triage report | Dashboard |
+|---|---|
+| ![A malicious verdict with its score and evidence](docs/screenshots/triage-report.png) | ![Dashboard with verdicts, findings, techniques and history](docs/screenshots/dashboard.png) |
+
+The [sample PDF report](docs/sample-report.pdf), shown here as a page:
 
 <p align="center"><img src="docs/screenshots/incident-report.png" alt="One-page incident report" width="640"></p>
 

@@ -8,7 +8,14 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - Paste an email's source straight into the dashboard
 - Check the newest emails in an IMAP inbox, read-only, with an app password
+- Landing page that shows a real triage of a sample email
+- Score meter, score distribution and ATT&CK technique charts
 - Filter the triage history to emails that need attention
+
+### Changed
+
+- The dashboard is now three views (Home, Triage, Dashboard) that adapt to phones, tablets and desktops
+- Requires Streamlit 1.68 or later
 
 ## [1.0.0] - 2026-12-04
 

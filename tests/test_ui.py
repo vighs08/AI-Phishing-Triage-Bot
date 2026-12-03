@@ -26,7 +26,13 @@ def reports(config):
 
 def test_every_component_renders_for_every_sample(reports):
     for report in reports:
-        html = ui.banner(report) + ui.evidence(report) + ui.indicators(report) + ui.response(report)
+        html = (
+            ui.exhibit(report)
+            + ui.banner(report)
+            + ui.evidence(report)
+            + ui.indicators(report)
+            + ui.response(report)
+        )
         assert report.verdict in html
         assert html.count("<div") == html.count("</div>")
 
@@ -35,8 +41,9 @@ def test_sender_text_is_escaped(reports):
     report = reports[0]
     report.email.subject = "<img src=x onerror=alert(1)>"
     report.iocs[0].value = "<script>"
-    html = ui.evidence(report) + ui.indicators(report)
-    assert "<img" not in html
+    html = ui.evidence(report) + ui.indicators(report) + ui.recent([report])
+    html += ui.exhibit(report)
+    assert "<img src=x" not in html
     assert "<script" not in html
 
 
@@ -69,14 +76,23 @@ def test_streamlit_theme_matches_the_design_system():
     assert config["server"]["address"] == "localhost"
 
 
-def open_app(tmp_path, monkeypatch, config_text: str | None = None) -> AppTest:
+def open_app(
+    tmp_path, monkeypatch, config_text: str | None = None, view: str = "triage"
+) -> AppTest:
     target = tmp_path / "config.yaml"
     target.write_text(
         config_text or (ROOT / "config.yaml").read_text(encoding="utf-8"), encoding="utf-8"
     )
     monkeypatch.setenv("INBOXVERDICT_CONFIG", str(target))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    return AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
+    app.query_params["view"] = view
+    return app.run()
+
+
+def click(app: AppTest, label: str) -> None:
+    next(b for b in app.button if b.label == label).click().run()
+    assert not app.exception
 
 
 def page(app: AppTest) -> str:
@@ -86,9 +102,51 @@ def page(app: AppTest) -> str:
 def test_app_triages_a_sample(tmp_path, monkeypatch):
     app = open_app(tmp_path, monkeypatch)
     assert "Paste a suspicious email" in page(app)
-    next(b for b in app.button if b.label == "Triage sample").click().run()
-    assert not app.exception
+    app.session_state["source"] = "Try a sample"
+    app.run()
+    click(app, "Triage sample")
     assert "Credential phishing" in page(app)
+    assert "data is simulated" in page(app)
+
+
+def test_landing_page_shows_real_output_and_leads_to_triage(tmp_path, monkeypatch):
+    app = open_app(tmp_path, monkeypatch, view="home")
+    assert not app.exception
+    assert "qui11haven[.]test" in page(app)
+    click(app, "Open the sample report")
+    assert "Credential phishing" in page(app)
+    click(app, "Check another email")
+    assert "Paste a suspicious email" in page(app)
+
+
+def test_unknown_view_falls_back_to_the_landing_page(tmp_path, monkeypatch):
+    app = open_app(tmp_path, monkeypatch, view="<script>")
+    assert not app.exception
+    assert "From inbox to incident report" in page(app)
+
+
+def test_dashboard_before_and_after_the_first_email(tmp_path, monkeypatch):
+    app = open_app(tmp_path, monkeypatch, view="dashboard")
+    assert "Nothing triaged yet" in page(app)
+    click(app, "Home")
+    click(app, "Open the sample report")
+    click(app, "Dashboard")
+    assert "Emails triaged" in page(app)
+    assert "T1566.002 Spearphishing Link" in page(app)
+
+
+def test_landing_page_covers_every_bundled_sample():
+    source = (ROOT / "app.py").read_text(encoding="utf-8")
+    for path in SAMPLES.glob("*.eml"):
+        assert f'"{path.name}": (' in source
+
+
+def test_score_histogram_uses_the_configured_thresholds(reports, config):
+    config.scoring.malicious_threshold = 60
+    html = ui.score_histogram(reports, config.scoring)
+    assert "Score 95 to 100: 2 emails" in html
+    assert html.count("background:var(--malicious)") == 2  # 65 now counts as Malicious
+    assert "Malicious 60+" in ui.meter(65, config.scoring)
 
 
 def paste(app: AppTest, text: str) -> None:
@@ -104,7 +162,7 @@ def test_app_triages_a_pasted_email(tmp_path, monkeypatch):
     assert "data is simulated" not in page(app)
     assert not app.text_area
 
-    next(b for b in app.button if b.label == "Check another email").click().run()
+    click(app, "Check another email")
     assert app.text_area(key="pasted_email").value == ""
 
 

@@ -36,7 +36,7 @@ It needs no server and is part of Python. It suits one analyst on one machine. A
 
 ### Streamlit for the dashboard
 
-It keeps the project in one language. Streamlit's iframe allows scripts, so the report preview sits in a second, fully sandboxed frame.
+It keeps the project in one language. A small stylesheet (`ui/style.css`) gives it its own look and adapts it to phones and tablets, which Streamlit alone does only partly. Streamlit's iframe allows scripts, so the report preview sits in a second, fully sandboxed frame.
 
 ### Simulated intelligence for the samples
 
