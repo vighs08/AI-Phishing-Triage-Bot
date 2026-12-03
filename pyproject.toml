@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inboxverdict"
+description = "Suspicious email in. Evidence-backed verdict out."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vighnesh Raikar" }]
+keywords = ["phishing", "soc", "triage", "incident-response", "threat-intelligence", "mitre-attack"]
+dynamic = ["version"]
+dependencies = [
+    "anthropic>=2.16,<3",
+    "httpx>=0.28,<1",
+    "pydantic>=2.10,<3",
+    "PyYAML>=6.0,<7",
+    "python-dotenv>=1.0,<2",
+    "Jinja2>=3.1,<4",
+    "tldextract>=5.1,<6",
+    "rich>=13.9,<16",
+    "streamlit>=1.56,<2",
+]
+
+[project.scripts]
+inboxverdict = "inboxverdict.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "inboxverdict.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"inboxverdict.report" = ["templates/*.j2", "*.woff2"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT", "C4", "PTH"]
+ignore = ["E501"] # line length is black's job
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "triage.py", "demo.py", "app.py", "scripts"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["inboxverdict"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 80

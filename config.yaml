@@ -1,0 +1,119 @@
+# InboxVerdict configuration. Secrets never go here: they belong in .env.
+
+report:
+  analyst: Vighnesh Raikar
+  # TLP:CLEAR | TLP:GREEN | TLP:AMBER | TLP:AMBER+STRICT | TLP:RED
+  tlp: TLP:AMBER
+  # Leave empty to auto-detect Chrome, Chromium or Edge (used to print the PDF).
+  browser_path: ""
+
+# Who you are. Used to recognise internal mail and executive impersonation.
+organisation:
+  internal_domains: [brightfen.example]
+  # Only Authentication-Results headers stamped by these servers are trusted.
+  # An attacker can add their own header, so set this to your mail gateway.
+  # Empty = trust the topmost header only.
+  trusted_authserv_ids: [mx.brightfen.example]
+  vip_names: [Elena Marsh, Tobias Renn]
+
+scoring:
+  malicious_threshold: 70
+  suspicious_threshold: 35
+  intel_malicious_points: 40
+  intel_suspicious_points: 15
+  # Override a rule's points by ID, e.g. IV-CNT-01: 5
+  rule_weights: {}
+
+heuristics:
+  # Maximum edits between a domain label and a brand to call it a lookalike.
+  lookalike_max_distance: 2
+  # The first three are the fictional brands used by the samples.
+  brands:
+    - { name: Quillhaven, domains: [quillhaven.example] }
+    - { name: Parcelwren, domains: [parcelwren.example] }
+    - { name: Brightfen, domains: [brightfen.example] }
+    - { name: Microsoft, domains: [microsoft.com, microsoftonline.com, office.com, live.com, outlook.com] }
+    - { name: Google, domains: [google.com, gmail.com, youtube.com] }
+    - { name: Apple, domains: [apple.com, icloud.com] }
+    - { name: Amazon, domains: [amazon.com, amazon.in, amazon.co.uk, amazonaws.com, amazonses.com] }
+    - { name: PayPal, domains: [paypal.com] }
+    - { name: Netflix, domains: [netflix.com] }
+    - { name: LinkedIn, domains: [linkedin.com] }
+    - { name: Facebook, domains: [facebook.com, facebookmail.com, meta.com] }
+    - { name: DocuSign, domains: [docusign.com, docusign.net] }
+    - { name: Dropbox, domains: [dropbox.com, dropboxmail.com] }
+    - { name: FedEx, domains: [fedex.com] }
+    - { name: DHL, domains: [dhl.com, dhl.de] }
+  url_shorteners:
+    [bit.ly, tinyurl.com, t.co, goo.gl, ow.ly, is.gd, buff.ly, rebrand.ly, cutt.ly, rb.gy, shorturl.at, tiny.cc]
+  risky_extensions:
+    [.html, .htm, .shtml, .svg, .iso, .img, .vhd, .vhdx, .js, .jse, .vbs, .vbe, .wsf, .hta, .lnk, .exe, .scr,
+     .com, .pif, .bat, .cmd, .ps1, .msi, .jar, .docm, .dotm, .xlsm, .xltm, .xlam, .pptm, .one]
+  urgency_phrases:
+    - urgent
+    - immediately
+    - within 24 hours
+    - within 12 hours
+    - final notice
+    - account will be suspended
+    - account has been limited
+    - action required
+    - before end of day
+    - will be returned to sender
+  credential_phrases:
+    - verify your account
+    - verify your identity
+    - confirm your password
+    - confirm your identity
+    - sign in to restore
+    - update your payment details
+    - your password expires
+    - unusual sign-in
+    - unlock your account
+  payment_phrases:
+    - wire transfer
+    - bank transfer
+    - new bank details
+    - gift cards
+    - process a payment
+    - keep this confidential
+    - are you at your desk
+    - new supplier
+
+enrichment:
+  timeout_seconds: 10
+  cache_ttl_hours: 24
+  cache_path: data/cache.db
+  # A lookup that would have to queue longer than this is deferred, not awaited.
+  max_rate_limit_wait_seconds: 5
+  # Free-tier limits. Raise them if you have a paid plan.
+  virustotal_per_minute: 4
+  abuseipdb_per_minute: 30
+  urlhaus_per_minute: 30
+
+ai:
+  enabled: true
+  # anthropic | openai_compatible
+  provider: anthropic
+  # Low-cost default. For harder cases use claude-opus-5-5 (about 40x the price).
+  model: claude-haiku-5-5
+  effort: medium # low | medium | high
+  max_tokens: 8000
+  timeout_seconds: 60
+  # Only for openai_compatible (OpenAI, Ollama, vLLM, ...)
+  base_url: https://api.openai.com/v1
+  # The AI may clear a rule-based "Suspicious" only at or above this confidence.
+  # It can never downgrade a rule-based "Malicious".
+  min_confidence_to_clear: 80
+  # USD per million tokens, used for the cost shown in each report.
+  # Prompts here are far below the 100K tokens where Haiku's higher rate starts.
+  pricing:
+    claude-haiku-5-5: { input: 0.10, output: 0.50 }
+    claude-opus-5-5: { input: 4.00, output: 20.00 }
+
+storage:
+  history_path: data/history.db
+
+logging:
+  level: WARNING
+  json_format: true
