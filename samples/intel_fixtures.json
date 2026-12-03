@@ -1,0 +1,134 @@
+{
+  "_note": "SIMULATED reputation data for the fictional samples. None of it came from a real provider.",
+  "indicators": {
+    "https://signin.qui11haven.test/verify?ref=48213": [
+      {
+        "source": "VirusTotal",
+        "reputation": "malicious",
+        "detail": "14/92 engines flag it as malicious"
+      },
+      {
+        "source": "URLhaus",
+        "reputation": "unknown",
+        "detail": "Not listed"
+      }
+    ],
+    "signin.qui11haven.test": [
+      {
+        "source": "VirusTotal",
+        "reputation": "malicious",
+        "detail": "9/92 engines flag it as malicious"
+      }
+    ],
+    "qui11haven.test": [
+      {
+        "source": "VirusTotal",
+        "reputation": "suspicious",
+        "detail": "2/92 engines flag it as malicious"
+      }
+    ],
+    "203.0.113.77": [
+      {
+        "source": "AbuseIPDB",
+        "reputation": "malicious",
+        "detail": "Abuse confidence 88%, 41 reports in 90 days"
+      }
+    ],
+    "4e260842c9bafd552b144a48c7611f23f2082e8551a317f98677ac02cdaf3065": [
+      {
+        "source": "VirusTotal",
+        "reputation": "malicious",
+        "detail": "37/71 engines flag it as malicious"
+      },
+      {
+        "source": "URLhaus",
+        "reputation": "unknown",
+        "detail": "Not listed"
+      }
+    ],
+    "b7f7a9b24916ba11f55c2dfa1ef41f21f3b0fb5748fa5dec89bc354fc654c726": [
+      {
+        "source": "VirusTotal",
+        "reputation": "unknown",
+        "detail": "Not seen before"
+      }
+    ],
+    "http://198.51.100.24/track/PW-5520917": [
+      {
+        "source": "URLhaus",
+        "reputation": "malicious",
+        "detail": "Listed: malware download (online)"
+      }
+    ],
+    "198.51.100.24": [
+      {
+        "source": "AbuseIPDB",
+        "reputation": "suspicious",
+        "detail": "Abuse confidence 46%, 12 reports in 90 days"
+      }
+    ],
+    "198.51.100.23": [
+      {
+        "source": "AbuseIPDB",
+        "reputation": "clean",
+        "detail": "Abuse confidence 0%, 0 reports in 90 days"
+      }
+    ],
+    "parcelwren-tracking.test": [
+      {
+        "source": "VirusTotal",
+        "reputation": "unknown",
+        "detail": "Not seen before"
+      }
+    ],
+    "192.0.2.146": [
+      {
+        "source": "AbuseIPDB",
+        "reputation": "clean",
+        "detail": "Abuse confidence 0%, 0 reports in 90 days"
+      }
+    ],
+    "postbox-mail.test": [
+      {
+        "source": "VirusTotal",
+        "reputation": "clean",
+        "detail": "0/92 engines flag it as malicious"
+      }
+    ],
+    "executive-desk.test": [
+      {
+        "source": "VirusTotal",
+        "reputation": "unknown",
+        "detail": "Not seen before"
+      }
+    ],
+    "192.0.2.31": [
+      {
+        "source": "AbuseIPDB",
+        "reputation": "clean",
+        "detail": "Abuse confidence 0%, 0 reports in 90 days"
+      }
+    ],
+    "fernwick.example": [
+      {
+        "source": "VirusTotal",
+        "reputation": "clean",
+        "detail": "0/92 engines flag it as malicious"
+      }
+    ],
+    "www.fernwick.example": [
+      {
+        "source": "VirusTotal",
+        "reputation": "clean",
+        "detail": "0/92 engines flag it as malicious"
+      }
+    ],
+    "click.sendwell.example": [
+      {
+        "source": "VirusTotal",
+        "reputation": "clean",
+        "detail": "0/92 engines flag it as malicious"
+      }
+    ]
+  }
+}
