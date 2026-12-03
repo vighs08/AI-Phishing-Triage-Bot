@@ -18,7 +18,7 @@ from inboxverdict import PRODUCT_NAME, TAGLINE, __version__, theme
 from inboxverdict.config import AppConfig, load_config
 from inboxverdict.errors import InboxVerdictError, PDFExportError
 from inboxverdict.log import configure_logging
-from inboxverdict.models import Reputation, TriageReport, Verdict
+from inboxverdict.models import Reputation, TriageReport, Verdict, format_duration
 from inboxverdict.parser.eml import MAX_EMAIL_BYTES
 from inboxverdict.pipeline import TriagePipeline
 from inboxverdict.report import FORMATS, render_json, write_reports
@@ -142,7 +142,7 @@ def render_console(report: TriageReport) -> Panel:
         ids = ", ".join(f"{t.id} {t.name.rpartition(': ')[2]}" for t in report.techniques)
         parts.append(Text.assemble(("ATT&CK  ", _MUTED), ids))
 
-    subtitle = f"{report.report_id}  {report.triage_seconds:.2f}s"
+    subtitle = f"{report.report_id}  {format_duration(report.triage_seconds)}"
     if report.simulated_intel:
         subtitle += "  simulated intel"
     return Panel(
@@ -163,7 +163,7 @@ def render_summary(reports: Sequence[TriageReport]) -> Table:
             f"{report.rule.score}/100",
             f"{report.ai.verdict} {report.ai.confidence}%" if report.ai else "n/a",
             report.category,
-            f"{report.triage_seconds:.2f}s",
+            format_duration(report.triage_seconds),
         )
     return table
 

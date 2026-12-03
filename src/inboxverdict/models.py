@@ -54,6 +54,13 @@ class Category(StrEnum):
     NONE = "No threat identified"
 
 
+def format_duration(seconds: float | None) -> str:
+    """11 ms, 4.2 s, or n/a."""
+    if seconds is None:
+        return "n/a"
+    return f"{seconds * 1000:.0f} ms" if seconds < 1 else f"{seconds:.1f} s"
+
+
 # --- Parsed email (raw, in memory only) ---------------------------------------
 
 

@@ -132,7 +132,8 @@ class TriagePipeline:
             report_id=f"IV-{started_at:%Y%m%d}-{mail.sha256[:8].upper()}",
             generated_at=finished_at,
             analyst=self._config.report.analyst,
-            tlp=self._config.report.tlp,
+            # A fictional sample holds nothing to protect, so it can be published.
+            tlp="TLP:CLEAR" if intel.simulated else self._config.report.tlp,
             tool_version=__version__,
             verdict=verdict,
             severity=_SEVERITY[verdict],

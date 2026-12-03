@@ -7,6 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from inboxverdict import theme
+from inboxverdict.models import format_duration
 from inboxverdict.pipeline import TriagePipeline
 from inboxverdict.store import compute_metrics
 from inboxverdict.ui import components as ui
@@ -46,7 +47,7 @@ def test_dashboard_summaries(reports):
 
 
 def test_durations():
-    assert [ui.format_duration(v) for v in (None, 0.011, 4.25)] == ["n/a", "11 ms", "4.2 s"]
+    assert [format_duration(v) for v in (None, 0.011, 4.25)] == ["n/a", "11 ms", "4.2 s"]
 
 
 def test_report_frame_is_sandboxed():

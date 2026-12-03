@@ -182,7 +182,7 @@ section,tr{break-inside:avoid}
 </div>
 
 <footer>
-  <span>{{ product }} {{ r.tool_version }}. Triage time {{ "%.2f" | format(r.triage_seconds) }} s. Sources: {% for name, status in r.intel_sources.items() %}{{ name }} ({{ status | lower }}){{ ", " if not loop.last }}{% endfor %}.</span>
+  <span>{{ product }} {{ r.tool_version }}. Triage time {{ r.triage_seconds | duration }}. Sources: {% for name, status in r.intel_sources.items() %}{{ name }} ({{ status | lower }}){{ ", " if not loop.last }}{% endfor %}.</span>
   <span class="nowrap">{{ r.tlp }}</span>
 </footer>
 </main>

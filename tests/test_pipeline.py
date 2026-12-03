@@ -175,6 +175,11 @@ def test_json_is_complete_and_hides_internal_fields(config):
     assert "implicated" not in body["heuristics"][0]
 
 
+def test_only_simulated_reports_are_marked_clear(config):
+    assert triage(config, "04_clean_newsletter").tlp == "TLP:CLEAR"
+    assert hostile_report(config).tlp == "TLP:AMBER"
+
+
 def test_progress_is_reported(config):
     steps: list[str] = []
     raw = (SAMPLES / "04_clean_newsletter.eml").read_bytes()

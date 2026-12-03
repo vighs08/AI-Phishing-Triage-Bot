@@ -7,7 +7,7 @@ from collections.abc import Iterable, Sequence
 from html import escape
 
 from inboxverdict import PRODUCT_NAME, TAGLINE, theme
-from inboxverdict.models import TriageReport, Verdict
+from inboxverdict.models import TriageReport, Verdict, format_duration
 from inboxverdict.store import Metrics
 
 _TONE = {
@@ -113,12 +113,6 @@ def header(ai_label: str | None, intel_sources: int) -> str:
         f'<span><i class="{"on" if ai_label else ""}"></i>{ai}</span>'
         f'<span><i class="{"on" if intel_sources else ""}"></i>{intel}</span></div></div>'
     )
-
-
-def format_duration(seconds: float | None) -> str:
-    if seconds is None:
-        return "n/a"
-    return f"{seconds * 1000:.0f} ms" if seconds < 1 else f"{seconds:.1f} s"
 
 
 def kpis(metrics: Metrics) -> str:

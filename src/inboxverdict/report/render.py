@@ -10,7 +10,7 @@ from markupsafe import Markup
 
 from inboxverdict import PRODUCT_NAME, TAGLINE, theme
 from inboxverdict.attack import ATTACK_VERSION
-from inboxverdict.models import AIVerdict, TriageReport
+from inboxverdict.models import AIVerdict, TriageReport, format_duration
 
 # Limits that keep a typical report on one page. The JSON always has everything.
 MAX_IOCS = 9
@@ -55,7 +55,11 @@ def _environment(*, autoescape: bool) -> Environment:
         lstrip_blocks=True,
     )
     environment.filters.update(
-        time=_format_time, md=_markdown_text, code=_markdown_code, shorten=_shorten
+        time=_format_time,
+        duration=format_duration,
+        md=_markdown_text,
+        code=_markdown_code,
+        shorten=_shorten,
     )
     environment.globals.update(
         product=PRODUCT_NAME,

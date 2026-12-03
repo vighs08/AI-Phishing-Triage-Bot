@@ -100,4 +100,4 @@ AI usage: {{ ai_usage(r.ai) }}
 
 ---
 
-{{ product }} {{ r.tool_version }}. Triage time {{ "%.2f" | format(r.triage_seconds) }} s.
+{{ product }} {{ r.tool_version }}. Triage time {{ r.triage_seconds | duration }}.
