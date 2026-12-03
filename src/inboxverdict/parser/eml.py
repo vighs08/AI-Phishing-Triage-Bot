@@ -43,10 +43,18 @@ def parse_eml(
     raw: bytes, source_name: str = "message.eml", trusted_authserv_ids: Sequence[str] = ()
 ) -> ParsedEmail:
     """Parse raw RFC 5322 bytes into a ParsedEmail."""
+    try:
+        return _parse(raw, source_name, trusted_authserv_ids)
+    except RecursionError as exc:
+        raise EmailParseError(f"{source_name} has too many nested parts to be parsed.") from exc
+
+
+def _parse(raw: bytes, source_name: str, trusted_authserv_ids: Sequence[str]) -> ParsedEmail:
     if len(raw) > MAX_EMAIL_BYTES:
         raise EmailParseError(f"{source_name} is larger than the 25 MB limit.")
     message = message_from_bytes(raw, policy=policy.default)
-    if not any(message.get(name) is not None for name in ("From", "Received", "Subject")):
+    # Names only: reading a malformed value can crash the standard library.
+    if not {"from", "received", "subject"} & {name.lower() for name in message}:
         raise EmailParseError(f"{source_name} does not look like an email: no headers were found.")
 
     text_parts: list[str] = []
@@ -135,7 +143,7 @@ def _decode_text(part: Message) -> str:
     payload = _payload_bytes(part)
     try:
         return payload.decode(part.get_content_charset() or "utf-8", errors="replace")
-    except LookupError:  # unknown charset name
+    except (LookupError, ValueError):  # unknown or malformed charset name
         return payload.decode("utf-8", errors="replace")
 
 

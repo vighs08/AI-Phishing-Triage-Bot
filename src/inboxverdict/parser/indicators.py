@@ -11,7 +11,9 @@ from urllib.parse import urlsplit
 import tldextract
 
 URL_PATTERN = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'\[\]{}|^`]+", re.IGNORECASE)
-EMAIL_PATTERN = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
+# The lookbehind and possessive quantifiers keep this linear on hostile input.
+EMAIL_PATTERN = re.compile(r"(?<![\w.+-])[\w.+-]++@[\w-]++(?:\.[\w-]++)+")
+_NESTED_URL = re.compile(r"http(s?)://([^/?#\s]*)", re.IGNORECASE)
 _TRAILING_PUNCTUATION = ".,;:!?)"
 
 # Reserved by RFC 2606 / RFC 6761: they can never resolve to a real attacker.
@@ -139,7 +141,7 @@ def defang_url(url: str) -> str:
     match = re.match(r"[^/?#]*", rest)
     authority = match.group() if match else ""
     tail = EMAIL_PATTERN.sub(lambda m: defang_email(m.group()), rest[len(authority) :])
-    tail = URL_PATTERN.sub(lambda m: defang_url(m.group()), tail)
+    tail = _NESTED_URL.sub(lambda m: f"hxxp{m[1]}://{defang_host(m[2])}", tail)
     scheme = re.sub("http", "hxxp", scheme, flags=re.IGNORECASE)
     return f"{scheme}://{defang_host(authority).replace('@', '[@]')}{tail}"
 
@@ -150,7 +152,9 @@ def defang_text(text: str, known_hosts: Iterable[str] = ()) -> str:
     text = EMAIL_PATTERN.sub(lambda m: defang_email(m.group()), text)
     # Longest first, so login.evil.test is handled before evil.test.
     for host in sorted({h for h in known_hosts if "." in h}, key=len, reverse=True):
-        text = re.sub(re.escape(host), defang_host(host), text, flags=re.IGNORECASE)
+        # The host comes from the email, so a backslash in it must stay literal.
+        replacement = defang_host(host).replace("\\", r"\\")
+        text = re.sub(re.escape(host), replacement, text, flags=re.IGNORECASE)
     return text
 
 

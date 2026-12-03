@@ -148,7 +148,8 @@ Mapped against Enterprise ATT&CK v20.1.
 ## Limitations
 
 - Keyword rules are English only.
-- A brand name inside an unrelated, legitimate domain can trigger the lookalike rule.
+- The lookalike rule can flag a legitimate domain, such as a brand's country site that is not listed in `config.yaml`.
+- Only the first 500,000 characters of an HTML body are fully parsed. After that, links are still extracted but their display text is not compared.
 - Password-protected archives, QR codes and text inside images are not analysed.
 - It recommends blocks but performs none.
 

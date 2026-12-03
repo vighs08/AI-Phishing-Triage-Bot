@@ -11,8 +11,8 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -27,13 +27,16 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    env:
+      # Hosted runners can block the Chrome sandbox. Only our own samples are printed here.
+      INBOXVERDICT_BROWSER_ARGS: --no-sandbox
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -47,7 +50,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t inboxverdict .
       - name: Triage a sample inside the container
         run: docker run --rm inboxverdict python triage.py samples/01_credential_phish.eml --demo-intel --no-ai --report /tmp/out

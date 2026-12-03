@@ -14,4 +14,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Command line, Streamlit dashboard and one-command demo
 - Five fictional sample emails with simulated reputation data
 
+### Security
+
+- Crafted or corrupted emails cannot stall or crash a triage run (regression and fuzz tests)
+
 [1.0.0]: https://github.com/vighs08/inboxverdict/releases/tag/v1.0.0

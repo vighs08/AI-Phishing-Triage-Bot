@@ -28,22 +28,25 @@ heuristics:
   # Maximum edits between a domain label and a brand to call it a lookalike.
   lookalike_max_distance: 2
   # The first three are the fictional brands used by the samples.
+  # A brand's own domain that is missing here is reported as a lookalike, so add any you see.
   brands:
     - { name: Quillhaven, domains: [quillhaven.example] }
     - { name: Parcelwren, domains: [parcelwren.example] }
     - { name: Brightfen, domains: [brightfen.example] }
-    - { name: Microsoft, domains: [microsoft.com, microsoftonline.com, office.com, live.com, outlook.com] }
-    - { name: Google, domains: [google.com, gmail.com, youtube.com] }
-    - { name: Apple, domains: [apple.com, icloud.com] }
-    - { name: Amazon, domains: [amazon.com, amazon.in, amazon.co.uk, amazonaws.com, amazonses.com] }
+    - { name: Microsoft, domains: [microsoft.com, microsoftonline.com, office.com, office365.com, live.com, outlook.com] }
+    - { name: Google, domains: [google.com, gmail.com, googlemail.com, youtube.com, google.co.in, google.co.uk,
+        google.ca, google.com.au, google.de, google.fr, google.es, google.it, google.co.jp] }
+    - { name: Apple, domains: [apple.com, icloud.com, apple.co] }
+    - { name: Amazon, domains: [amazon.com, amazonaws.com, amazonses.com, amazon.in, amazon.co.uk, amazon.ca,
+        amazon.com.au, amazon.de, amazon.fr, amazon.es, amazon.it, amazon.co.jp] }
     - { name: PayPal, domains: [paypal.com] }
     - { name: Netflix, domains: [netflix.com] }
-    - { name: LinkedIn, domains: [linkedin.com] }
+    - { name: LinkedIn, domains: [linkedin.com, linkedin.cn] }
     - { name: Facebook, domains: [facebook.com, facebookmail.com, meta.com] }
     - { name: DocuSign, domains: [docusign.com, docusign.net] }
     - { name: Dropbox, domains: [dropbox.com, dropboxmail.com] }
     - { name: FedEx, domains: [fedex.com] }
-    - { name: DHL, domains: [dhl.com, dhl.de] }
+    - { name: DHL, domains: [dhl.com, dhl.de, dhl.co.uk] }
   url_shorteners:
     [bit.ly, tinyurl.com, t.co, goo.gl, ow.ly, is.gd, buff.ly, rebrand.ly, cutt.ly, rb.gy, shorturl.at, tiny.cc]
   risky_extensions:

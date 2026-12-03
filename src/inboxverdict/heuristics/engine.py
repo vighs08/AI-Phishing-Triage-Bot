@@ -166,8 +166,11 @@ def deceptive_links(mail: ParsedEmail, config: AppConfig) -> Iterator[Finding]:
             )  # fmt: skip
 
 
+_MAX_PHRASE_TEXT = 500_000
+
+
 def _matched_phrases(text: str, phrases: Iterable[str]) -> list[str]:
-    normalised = " ".join(text.lower().split())
+    normalised = " ".join(text[:_MAX_PHRASE_TEXT].lower().split())
     return [p for p in phrases if re.search(rf"\b{re.escape(p.lower())}\b", normalised)]
 
 

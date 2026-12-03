@@ -40,7 +40,7 @@ def find_lookalike(host: str, brands: list[Brand], max_distance: int) -> str | N
         # Short names collide with ordinary words, so they get less slack.
         allowed = 0 if len(name) <= 4 else min(max_distance, 1 if len(name) <= 7 else 2)
         if label == name:
-            return f"uses the {brand.name} name on a domain {brand.name} does not own"
+            return f"uses the {brand.name} name on a domain not listed for {brand.name}"
         if name in label.split("-"):
             return f"embeds the {brand.name} name in an unrelated domain"
         if _normalise(label) == _normalise(name):
