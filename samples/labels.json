@@ -1,0 +1,7 @@
+{
+  "01_credential_phish.eml": "phishing",
+  "02_malicious_attachment.eml": "phishing",
+  "03_ceo_fraud.eml": "phishing",
+  "04_clean_newsletter.eml": "clean",
+  "05_clean_internal.eml": "clean"
+}
