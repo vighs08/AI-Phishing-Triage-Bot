@@ -8,6 +8,7 @@ from streamlit.testing.v1 import AppTest
 
 from inboxverdict import theme
 from inboxverdict.models import format_duration
+from inboxverdict.parser.eml import pasted_source
 from inboxverdict.pipeline import TriagePipeline
 from inboxverdict.store import compute_metrics
 from inboxverdict.ui import components as ui
@@ -83,10 +84,48 @@ def page(app: AppTest) -> str:
 
 def test_app_triages_a_sample(tmp_path, monkeypatch):
     app = open_app(tmp_path, monkeypatch)
-    assert "No email selected" in page(app)
+    assert "Paste a suspicious email" in page(app)
     next(b for b in app.button if b.label == "Triage sample").click().run()
     assert not app.exception
     assert "Credential phishing" in page(app)
+
+
+def paste(app: AppTest, text: str) -> None:
+    app.text_area(key="pasted_email").set_value(text)
+    next(b for b in app.button if b.label == "Triage email").click().run()
+    assert not app.exception
+
+
+def test_app_triages_a_pasted_email(tmp_path, monkeypatch):
+    app = open_app(tmp_path, monkeypatch)
+    paste(app, "\n\n" + (SAMPLES / "01_credential_phish.eml").read_text(encoding="utf-8"))
+    assert "Credential phishing" in page(app)
+    assert "data is simulated" not in page(app)
+    assert not app.text_area
+
+    next(b for b in app.button if b.label == "Paste another email").click().run()
+    assert app.text_area(key="pasted_email").value == ""
+
+
+@pytest.mark.parametrize("text", ["", "Dear customer, verify your account.\n\nReceived: today"])
+def test_app_refuses_pasted_text_without_headers(tmp_path, monkeypatch, text):
+    app = open_app(tmp_path, monkeypatch)
+    paste(app, text)
+    assert "no email headers" in page(app)
+    assert app.text_area(key="pasted_email").value == text  # kept, so it can be corrected
+
+    paste(app, (SAMPLES / "03_ceo_fraud.eml").read_text(encoding="utf-8"))
+    assert "Business email compromise" in page(app)
+    assert "no email headers" not in page(app)
+
+
+def test_pasted_email_gets_the_same_result_as_the_file(config):
+    pipeline = TriagePipeline(config, use_ai=False)
+    for path in sorted(SAMPLES.glob("*.eml")):
+        pasted = pipeline.triage(pasted_source(path.read_text(encoding="utf-8")), "pasted.eml")
+        original = pipeline.triage(path.read_bytes(), path.name)
+        assert pasted.rule == original.rule
+        assert pasted.iocs == original.iocs
 
 
 def test_app_explains_a_broken_config(tmp_path, monkeypatch):

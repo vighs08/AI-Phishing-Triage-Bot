@@ -27,8 +27,8 @@ CSS = f"""<style>
 [data-testid="stHeader"],[data-testid="stToolbar"],footer{{display:none}}
 .block-container{{max-width:1720px;padding:1.4rem 2.4rem 2rem}}
 [class*="st-key-card"]{{background:var(--surface)}}
-[data-testid="stBaseButton-primary"]:enabled{{background:var(--accent);border-color:var(--accent);color:var(--bg)}}
-[data-testid="stBaseButton-primary"]:enabled p{{font-weight:650}}
+[data-testid^="stBaseButton-primary"]:enabled{{background:var(--accent);border-color:var(--accent);color:var(--bg)}}
+[data-testid^="stBaseButton-primary"]:enabled p{{font-weight:650}}
 .iv{{color:var(--text);font-size:15px;line-height:1.5}}
 .iv *{{box-sizing:border-box}}
 .iv .muted{{color:var(--muted)}}
@@ -68,9 +68,9 @@ CSS = f"""<style>
 .iv-bar .track{{grid-column:1;height:8px}}
 .iv-bar .fill{{height:100%;background:var(--accent);border-radius:0 4px 4px 0}}
 .iv-bar .num{{text-align:right;font-variant-numeric:tabular-nums;grid-column:2;grid-row:1/3}}
-.iv-empty{{border:1px dashed var(--border);border-radius:8px;padding:130px 24px;text-align:center}}
-.iv-empty img{{margin:0 auto 12px;display:block}}
-.iv-empty b{{display:block;font-size:19px;margin-bottom:4px}}
+.iv-paste{{display:flex;align-items:center;gap:14px}}
+.iv-paste b{{display:block;font-size:19px}}
+.st-key-card_paste textarea{{font-family:{theme.MONO_STACK};font-size:13.5px}}
 .iv-note{{border:1px dashed var(--suspicious);color:var(--suspicious);border-radius:6px;padding:7px 14px;font-weight:600;font-size:14px}}
 .iv-error{{border:1px solid var(--malicious);border-radius:8px;padding:16px 20px;background:var(--surface)}}
 @media(max-width:1100px){{.iv-kpis{{grid-template-columns:1fr 1fr}}.iv-two,.iv-banner{{grid-template-columns:1fr}}.iv-chips{{display:none}}.iv-scores{{text-align:left}}}}
@@ -131,10 +131,11 @@ def kpis(metrics: Metrics) -> str:
     return _wrap(f'<div class="iv-kpis">{body}</div>')
 
 
-def empty_state() -> str:
+def paste_intro() -> str:
     return _wrap(
-        f'<div class="iv-empty">{theme.logo_image(52)}<b>No email selected</b>'
-        '<span class="muted">Upload a .eml file or pick a sample, then select Triage.</span></div>'
+        f'<div class="iv-paste">{theme.logo_image(40)}<div><b>Paste a suspicious email</b>'
+        '<span class="muted">Paste the full source, including the headers. You can also upload a '
+        ".eml file or pick a sample on the left.</span></div></div>"
     )
 
 

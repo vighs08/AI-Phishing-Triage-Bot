@@ -31,7 +31,7 @@ This triages five fictional emails, writes the reports to `out/demo/` and opens 
 
 | Task | Command |
 |---|---|
-| Open the dashboard | `streamlit run app.py` |
+| Open the dashboard, then paste or upload an email | `streamlit run app.py` |
 | Triage one email | `python triage.py samples/01_credential_phish.eml --report out/` |
 | Triage a folder | `python triage.py reported/ --report out/` |
 | Pipe JSON to a SIEM or SOAR | `python triage.py mail.eml --json` |

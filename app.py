@@ -13,6 +13,7 @@ from inboxverdict.config import CONFIG_ENV_VAR, AppConfig, load_config
 from inboxverdict.errors import InboxVerdictError
 from inboxverdict.log import configure_logging
 from inboxverdict.models import TriageReport
+from inboxverdict.parser.eml import pasted_source
 from inboxverdict.pipeline import TriagePipeline
 from inboxverdict.report import render_html, render_json, render_markdown, render_pdf
 from inboxverdict.report.pdf import find_browser
@@ -63,6 +64,40 @@ def intake(config: AppConfig, history: History) -> None:
         if st.button("Triage sample", type="primary", width="stretch"):
             run_triage((SAMPLES / choice).read_bytes(), choice, config, history, sample=True)
             st.rerun()
+
+
+def paste_box(config: AppConfig, history: History) -> None:
+    with st.container(border=True, key="card_paste"):
+        st.html(ui.paste_intro())
+        with st.form("paste_form", border=False):
+            text = st.text_area(
+                "Email source",
+                key="pasted_email",
+                height=330,
+                placeholder="Received: from ...\nFrom: ...\nSubject: ...\n\nMessage body",
+            )
+            submitted = st.form_submit_button("Triage email", type="primary", width="stretch")
+        with st.expander("How do I copy the full source?"):
+            st.markdown(
+                "- **Gmail:** open the email, select the three dots, **Show original**, then "
+                "**Copy to clipboard**.\n"
+                "- **Outlook on the web:** open the email, select the three dots, **View**, then "
+                "**View message source**.\n"
+                "- **Large attachments:** download the email and upload the `.eml` file instead."
+            )
+        if not submitted:
+            return
+        try:
+            raw = pasted_source(text)
+        except InboxVerdictError as exc:
+            st.session_state.error = str(exc)
+        else:
+            run_triage(raw, "pasted-email.eml", config, history, sample=False)
+        st.rerun()
+
+
+def close_report() -> None:
+    st.session_state.pop("report", None)
 
 
 def downloads(report: TriageReport, config: AppConfig) -> None:
@@ -174,10 +209,11 @@ def main() -> None:
     with main_area:
         if message := st.session_state.get("error"):
             st.html(ui.error(message))
-        elif report := st.session_state.get("report"):
+        if report := st.session_state.get("report"):
+            st.button("Paste another email", on_click=close_report)
             show_report(report, config)
         else:
-            st.html(ui.empty_state())
+            paste_box(config, history)
         if reports:
             show_history(reports, history)
 

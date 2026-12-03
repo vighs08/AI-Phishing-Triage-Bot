@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import re
 import zipfile
 from collections.abc import Iterator, Sequence
 from email import message_from_bytes, policy
@@ -37,6 +38,23 @@ def parse_eml_file(path: Path, trusted_authserv_ids: Sequence[str] = ()) -> Pars
     if path.stat().st_size > MAX_EMAIL_BYTES:
         raise EmailParseError(f"{path.name} is larger than the 25 MB limit.")
     return parse_eml(path.read_bytes(), path.name, trusted_authserv_ids)
+
+
+def pasted_source(text: str) -> bytes:
+    """Turn pasted email source into bytes, refusing text that lost its headers.
+
+    Without headers most checks have nothing to look at, so a phishing email could
+    come back as Clean. Every delivered email has at least one Received header.
+    """
+    source = text.lstrip("\ufeff \t\r\n")
+    headers = re.split(r"\r?\n\r?\n", source, maxsplit=1)[0]
+    if not re.search(r"^Received:", headers, re.IGNORECASE | re.MULTILINE):
+        raise EmailParseError(
+            "The pasted text has no email headers, so the sender cannot be checked. Paste the "
+            "full source, not the visible message. In Gmail: open the email, select the three "
+            "dots, Show original, then Copy to clipboard."
+        )
+    return source.encode("utf-8", errors="replace")
 
 
 def parse_eml(
