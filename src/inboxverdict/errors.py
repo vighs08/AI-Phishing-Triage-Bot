@@ -13,6 +13,10 @@ class EmailParseError(InboxVerdictError):
     """The input is not a usable email message."""
 
 
+class MailboxError(InboxVerdictError):
+    """The mailbox could not be read."""
+
+
 class AIProviderError(InboxVerdictError):
     """The AI verdict could not be obtained."""
 

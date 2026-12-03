@@ -114,6 +114,17 @@ ai:
     claude-haiku-5-5: { input: 0.10, output: 0.50 }
     claude-opus-5-5: { input: 4.00, output: 20.00 }
 
+# "Check my inbox" in the dashboard. The login goes in .env or is typed in, never here.
+mailbox:
+  # Any provider that offers IMAP with an app password. Yahoo: imap.mail.yahoo.com
+  host: imap.gmail.com
+  port: 993
+  folder: INBOX
+  # The server that stamps Authentication-Results on mail delivered to this mailbox.
+  # For another provider, copy it from the top of any message source. Empty = topmost header.
+  trusted_authserv_ids: [mx.google.com]
+  timeout_seconds: 30
+
 storage:
   history_path: data/history.db
 

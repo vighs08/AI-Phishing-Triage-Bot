@@ -31,7 +31,7 @@ This triages five fictional emails, writes the reports to `out/demo/` and opens 
 
 | Task | Command |
 |---|---|
-| Open the dashboard, then paste or upload an email | `streamlit run app.py` |
+| Open the dashboard, then paste an email, upload one or check your inbox | `streamlit run app.py` |
 | Triage one email | `python triage.py samples/01_credential_phish.eml --report out/` |
 | Triage a folder | `python triage.py reported/ --report out/` |
 | Pipe JSON to a SIEM or SOAR | `python triage.py mail.eml --json` |
@@ -50,6 +50,14 @@ This triages five fictional emails, writes the reports to `out/demo/` and opens 
    | `URLHAUS_AUTH_KEY` | Known malware URLs, hosts and payloads | [auth.abuse.ch](https://auth.abuse.ch) |
 
 2. In `config.yaml`, set `organisation` to your domains, mail gateway and executives. Without this, impersonation checks and authentication results are unreliable.
+
+### Check a whole inbox
+
+In the dashboard, choose **Check my inbox** and sign in with your address and an [app password](https://myaccount.google.com/apppasswords). It triages up to 500 of the newest emails over IMAP and lists the ones that need attention.
+
+- The mailbox is opened read-only: nothing is deleted, moved or marked as read.
+- Rules only by default, so nothing about your mail leaves your machine. Using your API keys is a separate tick box.
+- It is set up for Gmail. Other IMAP providers need the `mailbox` section of `config.yaml`. Outlook.com and Microsoft 365 are not supported, because they require OAuth.
 
 ## What it checks
 
@@ -165,7 +173,7 @@ Mapped against Enterprise ATT&CK v20.1.
 - [ ] Evaluate on a large public phishing corpus and publish precision and recall
 - [ ] Decode QR codes in images and PDFs
 - [ ] Unwrap emails forwarded as attachments
-- [ ] Read from a reporting mailbox (Microsoft Graph, IMAP)
+- [ ] Read from a reporting mailbox through Microsoft Graph
 - [ ] Export STIX 2.1 indicators and Sigma rules
 
 ## Development

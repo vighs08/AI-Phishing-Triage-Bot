@@ -7,6 +7,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 ### Added
 
 - Paste an email's source straight into the dashboard
+- Check the newest emails in an IMAP inbox, read-only, with an app password
+- Filter the triage history to emails that need attention
 
 ## [1.0.0] - 2026-12-04
 

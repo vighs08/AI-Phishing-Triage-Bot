@@ -83,6 +83,14 @@ class AIConfig(_Section):
     pricing: dict[str, ModelPrice] = {}
 
 
+class MailboxConfig(_Section):
+    host: str = "imap.gmail.com"
+    port: int = 993
+    folder: str = "INBOX"
+    trusted_authserv_ids: list[str] = ["mx.google.com"]
+    timeout_seconds: float = 30
+
+
 class StorageConfig(_Section):
     history_path: Path = Path("data/history.db")
 
@@ -93,13 +101,15 @@ class LoggingConfig(_Section):
 
 
 class Secrets(BaseModel):
-    """API keys. SecretStr keeps them out of logs and tracebacks."""
+    """API keys and the mailbox login. SecretStr keeps them out of logs and tracebacks."""
 
     anthropic: SecretStr | None = None
     openai: SecretStr | None = None
     virustotal: SecretStr | None = None
     abuseipdb: SecretStr | None = None
     urlhaus: SecretStr | None = None
+    mailbox_address: SecretStr | None = None
+    mailbox_password: SecretStr | None = None
 
 
 class AppConfig(_Section):
@@ -109,6 +119,7 @@ class AppConfig(_Section):
     heuristics: HeuristicsConfig = HeuristicsConfig()
     enrichment: EnrichmentConfig = EnrichmentConfig()
     ai: AIConfig = AIConfig()
+    mailbox: MailboxConfig = MailboxConfig()
     storage: StorageConfig = StorageConfig()
     logging: LoggingConfig = LoggingConfig()
     secrets: Secrets = Field(default_factory=Secrets, exclude=True)
@@ -120,6 +131,8 @@ _SECRET_VARS = {
     "virustotal": "VIRUSTOTAL_API_KEY",
     "abuseipdb": "ABUSEIPDB_API_KEY",
     "urlhaus": "URLHAUS_AUTH_KEY",
+    "mailbox_address": "MAILBOX_ADDRESS",
+    "mailbox_password": "MAILBOX_APP_PASSWORD",
 }
 
 

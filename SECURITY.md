@@ -14,11 +14,20 @@ Only the latest release is supported.
 | AbuseIPDB | Public IP addresses | Its key is set |
 | URLhaus | URLs, domains, IPs, file hashes | Its key is set |
 | AI provider | Structured findings: headers, defanged links, file names, matched phrases, reputation | Its key is set |
+| Your mail server | Your address and app password, over TLS | You use **Check my inbox** |
 
 - Files are never uploaded, and URLs are never submitted for scanning or visited.
 - The email body is not sent to the AI provider, and recipient addresses are redacted from the findings.
 - Your own domains (`organisation.internal_domains`) are never looked up.
 - **A phishing URL can contain the victim's address or a tracking token.** Looking it up reveals that value to the provider. If this matters to you, leave those keys unset.
+
+## Mailbox access
+
+- The mailbox is opened read-only, and messages are fetched without marking them as read.
+- An app password typed into the dashboard stays in memory for that session. It is never written to disk or logged. One saved in `.env` is stored there in plain text.
+- **An app password gives full access to the mailbox**, not only read access. Revoke it when you stop using this feature.
+- Inbox checks do not use threat intel or the AI unless you tick the box for that check.
+- A defanged report for every checked email, including its sender and subject, is kept in `data/` until you select **Clear history**.
 
 ## Handling hostile input
 

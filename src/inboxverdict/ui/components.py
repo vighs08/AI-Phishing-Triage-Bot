@@ -7,6 +7,7 @@ from collections.abc import Iterable, Sequence
 from html import escape
 
 from inboxverdict import PRODUCT_NAME, TAGLINE, theme
+from inboxverdict.mailbox import ScanResult
 from inboxverdict.models import TriageReport, Verdict, format_duration
 from inboxverdict.store import Metrics
 
@@ -71,6 +72,7 @@ CSS = f"""<style>
 .iv-paste{{display:flex;align-items:center;gap:14px}}
 .iv-paste b{{display:block;font-size:19px}}
 .st-key-card_paste textarea{{font-family:{theme.MONO_STACK};font-size:13.5px}}
+.iv-scan{{border:1px solid var(--border);border-radius:8px;padding:12px 18px;background:var(--surface)}}
 .iv-note{{border:1px dashed var(--suspicious);color:var(--suspicious);border-radius:6px;padding:7px 14px;font-weight:600;font-size:14px}}
 .iv-error{{border:1px solid var(--malicious);border-radius:8px;padding:16px 20px;background:var(--surface)}}
 @media(max-width:1100px){{.iv-kpis{{grid-template-columns:1fr 1fr}}.iv-two,.iv-banner{{grid-template-columns:1fr}}.iv-chips{{display:none}}.iv-scores{{text-align:left}}}}
@@ -139,9 +141,31 @@ def paste_intro() -> str:
     )
 
 
+def inbox_intro(host: str, folder: str) -> str:
+    return _wrap(
+        f'<div class="iv-paste">{theme.logo_image(40)}<div><b>Check my inbox</b>'
+        f'<span class="muted">Reads the newest emails in {escape(folder)} at {escape(host)}. '
+        "Read-only: nothing is deleted, moved or marked as read.</span></div></div>"
+    )
+
+
+def scan_summary(result: ScanResult) -> str:
+    counts = ", ".join(
+        f'<span class="tag {_TONE[verdict]}">{count} {verdict}</span>'
+        for verdict, count in reversed(result.verdicts.items())  # worst first
+    )
+    failed = f" {result.failed} could not be checked." if result.failed else ""
+    checked = result.total - result.failed
+    noun = "email" if checked == 1 else "emails"
+    return _wrap(
+        f'<div class="iv-scan"><b>{checked} {noun} checked:</b> {counts}.{failed} '
+        '<span class="muted">Select a row below to see why.</span></div>'
+    )
+
+
 def error(message: str) -> str:
     return _wrap(
-        f'<div class="iv-error"><b class="bad">This email could not be triaged</b><br>'
+        f'<div class="iv-error"><b class="bad">Triage could not finish</b><br>'
         f"{escape(message)}</div>"
     )
 
@@ -280,6 +304,12 @@ def top_rules(reports: Sequence[TriageReport], limit: int = 5) -> str:
     return _wrap(f"<h3>Most frequent findings</h3>{bars}")
 
 
+def _intel_label(report: TriageReport) -> str:
+    if report.simulated_intel:
+        return "Simulated"
+    return "Live" if any(ioc.intel for ioc in report.iocs) else "None"
+
+
 def history_rows(reports: Sequence[TriageReport]) -> list[dict[str, object]]:
     """Rows for the interactive history table."""
     return [
@@ -289,8 +319,9 @@ def history_rows(reports: Sequence[TriageReport]) -> list[dict[str, object]]:
             "Rule score": report.rule.score,
             "AI": f"{report.ai.verdict} {report.ai.confidence}%" if report.ai else "n/a",
             "Category": str(report.category),
+            "From": report.email.sender,
             "Subject": report.email.subject,
-            "Intel": "Simulated" if report.simulated_intel else "Live",
+            "Intel": _intel_label(report),
             "Report ID": report.report_id,
         }
         for report in reports

@@ -33,6 +33,7 @@ sequenceDiagram
 | `playbook.py` | Standard wording when there is no AI verdict |
 | `pipeline.py` | Runs the stages and assembles the report |
 | `report/` | HTML, Markdown, JSON and PDF |
+| `mailbox.py` | Reads an IMAP inbox, read-only, and runs the pipeline on each message |
 | `store.py` | Triage history and dashboard metrics |
 | `theme.py` | Every colour and font used by the UI and reports |
 | `cli.py`, `ui/`, `app.py` | Interfaces |

@@ -12,7 +12,8 @@ from inboxverdict import PRODUCT_NAME, theme
 from inboxverdict.config import CONFIG_ENV_VAR, AppConfig, load_config
 from inboxverdict.errors import InboxVerdictError
 from inboxverdict.log import configure_logging
-from inboxverdict.models import TriageReport
+from inboxverdict.mailbox import scan_mailbox
+from inboxverdict.models import TriageReport, Verdict
 from inboxverdict.parser.eml import pasted_source
 from inboxverdict.pipeline import TriagePipeline
 from inboxverdict.report import render_html, render_json, render_markdown, render_pdf
@@ -22,6 +23,8 @@ from inboxverdict.ui import components as ui
 
 ROOT = Path(__file__).resolve().parent
 SAMPLES = ROOT / "samples"
+PASTE, INBOX = "Paste an email", "Check my inbox"
+ALL, FLAGGED = "All", "Needs attention"
 logger = logging.getLogger("inboxverdict.app")
 
 st.set_page_config(page_title=PRODUCT_NAME, page_icon=theme.standalone_logo(), layout="wide")
@@ -29,8 +32,8 @@ st.set_page_config(page_title=PRODUCT_NAME, page_icon=theme.standalone_logo(), l
 
 def run_triage(raw: bytes, name: str, config: AppConfig, history: History, sample: bool) -> None:
     """Triage one email and remember the report or a friendly error."""
-    st.session_state.pop("error", None)
-    st.session_state.pop("report", None)
+    for key in ("error", "report", "scan"):
+        st.session_state.pop(key, None)
     with st.status(f"Triaging {name}", expanded=True) as status:
         try:
             pipeline = TriagePipeline(
@@ -96,6 +99,81 @@ def paste_box(config: AppConfig, history: History) -> None:
         st.rerun()
 
 
+def inbox_box(config: AppConfig, history: History) -> None:
+    secrets = config.secrets
+    saved = secrets.mailbox_address and secrets.mailbox_password
+    keys = (
+        secrets.anthropic,
+        secrets.openai,
+        secrets.virustotal,
+        secrets.abuseipdb,
+        secrets.urlhaus,
+    )
+    has_keys = any(keys)
+    with st.container(border=True, key="card_inbox"):
+        st.html(ui.inbox_intro(config.mailbox.host, config.mailbox.folder))
+        with st.form("inbox_form", border=False):
+            if secrets.mailbox_address and secrets.mailbox_password:
+                address = secrets.mailbox_address.get_secret_value()
+                password = secrets.mailbox_password.get_secret_value()
+                st.write("Using the mailbox login saved in `.env`.")
+            else:
+                left, right = st.columns(2)
+                address = left.text_input("Email address", key="inbox_address") or ""
+                password = (
+                    right.text_input(
+                        "App password",
+                        type="password",
+                        key="inbox_password",
+                        autocomplete="off",
+                        help="Not your normal password. It is used for this session and not saved.",
+                    )
+                    or ""
+                )
+            limit = st.selectbox("How many of the newest emails?", [25, 50, 100, 250, 500], index=1)
+            external = has_keys and st.checkbox(
+                "Also use my API keys (slower)",
+                help="Sends links, domains, IPs and file hashes to the threat intel services, and "
+                "structured findings to the AI provider, for every email checked. The AI is paid "
+                "per email.",
+            )
+            submitted = st.form_submit_button("Check inbox", type="primary", width="stretch")
+        if not saved:
+            with st.expander("How do I get an app password?"):
+                st.markdown(
+                    "1. Turn on 2-Step Verification for your Google account.\n"
+                    "2. Open [myaccount.google.com/apppasswords]"
+                    "(https://myaccount.google.com/apppasswords) and create one.\n"
+                    "3. Enter the 16 characters above. Delete the app password there when you "
+                    "no longer need it.\n\n"
+                    "Other providers: change `mailbox` in `config.yaml`. Outlook.com and "
+                    "Microsoft 365 no longer accept app passwords for this."
+                )
+        if not submitted:
+            return
+        for key in ("error", "scan"):
+            st.session_state.pop(key, None)
+        bar = st.progress(0.0, "Connecting")
+
+        def show_progress(done: int, total: int) -> None:
+            bar.progress(done / total, f"{done} of {total} emails checked")
+
+        try:
+            st.session_state.scan = scan_mailbox(
+                config,
+                address,
+                password,
+                limit,
+                history.save,
+                external=external,
+                progress=show_progress,
+            )
+            st.session_state.history_view = FLAGGED
+        except InboxVerdictError as exc:
+            st.session_state.error = str(exc)
+        st.rerun()
+
+
 def close_report() -> None:
     st.session_state.pop("report", None)
 
@@ -149,18 +227,34 @@ def show_history(reports: list[TriageReport], history: History) -> None:
         st.write("This deletes every stored report.")
         if st.button("Delete all", type="primary"):
             history.clear()
-            for key in ("report", "history_table"):
+            for key in ("report", "scan", "history_table"):
                 st.session_state.pop(key, None)
             st.rerun()
+
+    view = st.segmented_control(
+        "Show",
+        [ALL, FLAGGED],
+        default=None if "history_view" in st.session_state else ALL,
+        required=True,
+        key="history_view",
+        label_visibility="collapsed",
+    )
+    shown = reports
+    if view == FLAGGED:
+        shown = [r for r in reports if r.verdict is not Verdict.CLEAN]
+        shown.sort(key=lambda r: r.rule.score, reverse=True)
+        if not shown:
+            st.write("Nothing needs attention.")
+            return
 
     def reopen() -> None:
         rows = st.session_state.history_table["selection"]["rows"]
         if rows:
-            st.session_state.report = reports[rows[0]]
+            st.session_state.report = shown[rows[0]]
             st.session_state.pop("error", None)
 
     st.dataframe(
-        ui.history_rows(reports),
+        ui.history_rows(shown),
         key="history_table",
         on_select=reopen,
         selection_mode="single-row",
@@ -172,6 +266,7 @@ def show_history(reports: list[TriageReport], history: History) -> None:
             ),
             "Verdict": st.column_config.TextColumn(width=100),
             "Category": st.column_config.TextColumn(width=200),
+            "From": st.column_config.TextColumn(width=240),
             "Subject": st.column_config.TextColumn(width=360),
         },
     )
@@ -210,10 +305,21 @@ def main() -> None:
         if message := st.session_state.get("error"):
             st.html(ui.error(message))
         if report := st.session_state.get("report"):
-            st.button("Paste another email", on_click=close_report)
+            st.button("Check another email", on_click=close_report)
             show_report(report, config)
         else:
-            paste_box(config, history)
+            mode = st.segmented_control(
+                "Source",
+                [PASTE, INBOX],
+                default=PASTE,
+                required=True,
+                key="source",
+                persist_state="session",
+                label_visibility="collapsed",
+            )
+            (inbox_box if mode == INBOX else paste_box)(config, history)
+        if scan := st.session_state.get("scan"):
+            st.html(ui.scan_summary(scan))
         if reports:
             show_history(reports, history)
 

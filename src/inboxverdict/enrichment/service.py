@@ -72,11 +72,13 @@ class Enricher:
         self,
         config: AppConfig,
         *,
+        enabled: bool = True,
         fixtures: Path | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._config = config
         self._settings = config.enrichment
+        self._enabled = enabled
         self._fixtures = fixtures
         self._transport = transport
         self._limits = {
@@ -87,6 +89,8 @@ class Enricher:
 
     def enrich(self, mail: ParsedEmail) -> EnrichmentOutcome:
         """Look up every indicator. Never raises for a failing source."""
+        if not self._enabled:
+            return EnrichmentOutcome(sources=dict.fromkeys(ALL_SOURCES, "Turned off"))
         indicators = collect_indicators(mail, self._config.organisation.internal_domains)
         if self._fixtures:
             return self._from_fixtures(self._fixtures, indicators)

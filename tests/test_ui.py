@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
+from test_mailbox import FakeServer
 
 from inboxverdict import theme
 from inboxverdict.models import format_duration
@@ -103,7 +104,7 @@ def test_app_triages_a_pasted_email(tmp_path, monkeypatch):
     assert "data is simulated" not in page(app)
     assert not app.text_area
 
-    next(b for b in app.button if b.label == "Paste another email").click().run()
+    next(b for b in app.button if b.label == "Check another email").click().run()
     assert app.text_area(key="pasted_email").value == ""
 
 
@@ -126,6 +127,44 @@ def test_pasted_email_gets_the_same_result_as_the_file(config):
         original = pipeline.triage(path.read_bytes(), path.name)
         assert pasted.rule == original.rule
         assert pasted.iocs == original.iocs
+
+
+def check_inbox(app: AppTest) -> None:
+    next(b for b in app.button if b.label == "Check inbox").click().run()
+    assert not app.exception
+
+
+def test_app_checks_an_inbox(tmp_path, monkeypatch):
+    server = FakeServer()
+    monkeypatch.setattr("imaplib.IMAP4_SSL", server)
+    app = open_app(tmp_path, monkeypatch)
+    app.session_state["source"] = "Check my inbox"
+    app.run()
+    app.text_input(key="inbox_address").set_value("me@example.com")
+    app.text_input(key="inbox_password").set_value("wrong")
+    check_inbox(app)
+    assert "refused the sign-in" in page(app)
+
+    app.text_input(key="inbox_password").set_value("secretpass")
+    check_inbox(app)
+    assert "refused the sign-in" not in page(app)
+    assert "5 emails checked" in page(app)
+    # The list opens on what needs attention, worst first.
+    assert list(app.dataframe[0].value["Verdict"]) == ["Malicious", "Malicious", "Suspicious"]
+    for stored in tmp_path.rglob("*"):
+        assert stored.is_dir() or b"secretpass" not in stored.read_bytes()
+
+
+def test_app_uses_the_mailbox_login_from_env(tmp_path, monkeypatch):
+    monkeypatch.setattr("imaplib.IMAP4_SSL", FakeServer())
+    monkeypatch.setenv("MAILBOX_ADDRESS", "me@example.com")
+    monkeypatch.setenv("MAILBOX_APP_PASSWORD", "secretpass")
+    app = open_app(tmp_path, monkeypatch)
+    app.session_state["source"] = "Check my inbox"
+    app.run()
+    assert not app.text_input
+    check_inbox(app)
+    assert "5 emails checked" in page(app)
 
 
 def test_app_explains_a_broken_config(tmp_path, monkeypatch):
