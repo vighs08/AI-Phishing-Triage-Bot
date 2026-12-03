@@ -18,4 +18,4 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - Crafted or corrupted emails cannot stall or crash a triage run (regression and fuzz tests)
 
-[1.0.0]: https://github.com/vighs08/inboxverdict/releases/tag/v1.0.0
+[1.0.0]: https://github.com/vighs08/AI-Phishing-Triage-Bot/releases/tag/v1.0.0

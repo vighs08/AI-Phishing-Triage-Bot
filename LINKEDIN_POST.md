@@ -1,6 +1,6 @@
 # LinkedIn post draft
 
-> Attach the 90-second demo video or the carousel. Replace `[GitHub link]`. LinkedIn may reduce reach for posts with links in the text, so consider putting it in the first comment.
+> Attach the 90-second demo video or the carousel. LinkedIn may reduce reach for posts with links in the text, so consider putting it in the first comment.
 
 ---
 
@@ -24,7 +24,7 @@ My biggest lesson was about the AI. It reads text the attacker wrote, such as th
 
 Built with Python, Streamlit and the Anthropic API, with Claude Code as my AI pair programmer.
 
-Code and a sample report: [GitHub link]
+Code and a sample report: https://github.com/vighs08/AI-Phishing-Triage-Bot
 
 If you work in a SOC, which check would you add first?
 

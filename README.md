@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/banner.png" alt="InboxVerdict: Suspicious email in. Evidence-backed verdict out." width="820"></p>
 
 <p align="center">
-  <a href="https://github.com/vighs08/inboxverdict/actions/workflows/ci.yml"><img src="https://github.com/vighs08/inboxverdict/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/vighs08/AI-Phishing-Triage-Bot/actions/workflows/ci.yml"><img src="https://github.com/vighs08/AI-Phishing-Triage-Bot/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-38BDF8" alt="Python 3.11 to 3.13">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-38BDF8" alt="MIT license"></a>
 </p>
@@ -22,7 +22,7 @@ InboxVerdict does the mechanical part and shows its evidence, so the analyst can
 Needs Python 3.11+ and Chrome, Edge or Chromium for PDF export. No API keys are required.
 
 ```bash
-git clone https://github.com/vighs08/inboxverdict.git && cd inboxverdict
+git clone https://github.com/vighs08/AI-Phishing-Triage-Bot.git && cd AI-Phishing-Triage-Bot
 pip install -r requirements.txt
 python demo.py
 ```
