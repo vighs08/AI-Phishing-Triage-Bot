@@ -31,7 +31,7 @@ Offline triage, 50 runs over 5 emails (250 triages). Live lookups and the AI cal
 |---|---:|
 | Median triage | 3.1 ms |
 | 95th percentile | 3.7 ms |
-| PDF export (one report) | 0.7 s |
+| PDF export (one report) | 0.6 s |
 
 ## AI verdict
 
