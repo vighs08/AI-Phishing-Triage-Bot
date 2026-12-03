@@ -55,3 +55,16 @@ def font_face() -> str:
         "@font-face{font-family:'Inter';font-weight:100 900;font-style:normal;"
         f"src:url(data:font/woff2;base64,{encoded}) format('woff2');}}"
     )
+
+
+# An envelope whose flap is a check mark.
+LOGO_SVG = (
+    '<svg viewBox="0 0 32 32" width="{size}" height="{size}" fill="none" aria-hidden="true">'
+    '<rect x="2.5" y="6" width="27" height="20" rx="4" stroke="currentColor" stroke-width="2.4"/>'
+    '<path d="M8 13.5l6 6L24.5 10" stroke="currentColor" stroke-width="2.8" '
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
+
+
+def logo(size: int) -> str:
+    return LOGO_SVG.format(size=size)

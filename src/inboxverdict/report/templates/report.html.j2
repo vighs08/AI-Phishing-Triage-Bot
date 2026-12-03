@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:">
+<title>{{ r.report_id }} | {{ product }} incident report</title>
+<style>
+{{ font_face }}
+:root{ {{ dark }} --size:13px; --gap:16px; color-scheme:dark }
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:var(--size)/1.45 {{ font }};padding:28px 16px}
+main{max-width:980px;margin:auto;display:grid;gap:var(--gap)}
+main>*{min-width:0}
+.mono{font-family:{{ mono }};font-size:.9em;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.three{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:var(--gap)}
+header{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--accent);padding-bottom:10px}
+header svg{color:var(--accent);flex:none}
+header strong{font-size:1.4em;letter-spacing:-.01em;line-height:1.15;display:block}
+.tlp{margin-left:auto;background:#000;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.03em}
+.TLPCLEAR{color:#fff}.TLPGREEN{color:#33FF00}.TLPAMBER,.TLPAMBERSTRICT{color:#FFC000}.TLPRED{color:#FF2B2B}
+.meta{display:grid;grid-template-columns:repeat(5,auto);gap:4px 18px;justify-content:space-between}
+dt{color:var(--muted);font-size:.85em}
+dd{font-weight:600}
+section{min-width:0}
+h2{font-size:1em;font-weight:700;color:var(--accent);margin-bottom:5px}
+.Malicious{--sev:var(--malicious)}.Suspicious{--sev:var(--suspicious)}.Clean{--sev:var(--clean)}
+.banner{border:1px solid var(--sev);border-radius:8px;background:var(--surface);padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center}
+.verdict{color:var(--sev);font-size:1.9em;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.scores{display:flex;gap:16px;text-align:right}
+.scores b{display:block;font-size:1.5em;line-height:1.1;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:.88em;background:var(--raised)}
+th,td{padding:4px 7px;border-bottom:1px solid var(--border);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.nowrap{white-space:nowrap}
+.kv td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+.kv td{overflow-wrap:anywhere}
+.tag{font-weight:700;white-space:nowrap}
+.bad{color:var(--malicious)}.warn{color:var(--suspicious)}.good{color:var(--clean)}.none{color:var(--muted)}
+ul,ol{padding-left:1.6em}
+li{margin-bottom:2px}
+.note{border:1px dashed var(--suspicious);color:var(--suspicious);border-radius:6px;padding:5px 10px;font-weight:600}
+footer{border-top:1px solid var(--border);padding-top:7px;color:var(--muted);font-size:.88em;display:flex;justify-content:space-between;gap:20px}
+@media(max-width:760px){.row,.three,.banner{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}.scores{text-align:left}section{overflow-x:auto}}
+@page{size:A4;margin:9mm 10mm}
+@media print{
+:root{ {{ light }} --size:8.1px; --gap:9px; color-scheme:light }
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{padding:0;line-height:1.36}
+main{max-width:none;padding:0 2px}
+.row{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1.15fr 1fr}
+.banner{grid-template-columns:auto 1fr auto;padding:8px 12px}
+.meta{grid-template-columns:repeat(5,auto)}
+th,td{padding:2.2px 5px}
+section,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+{% set tone = {"malicious": "bad", "suspicious": "warn", "clean": "good", "error": "warn"} %}
+{% set auth_tone = {"pass": "good", "fail": "bad", "softfail": "warn"} %}
+<main>
+<header>
+  {{ logo }}
+  <div><strong>{{ product }}</strong><span class="muted">Phishing incident report</span></div>
+  <span class="tlp {{ r.tlp | replace(':', '') | replace('+', '') }}">{{ r.tlp }}</span>
+</header>
+
+<dl class="meta">
+  <div><dt>Report ID</dt><dd>{{ r.report_id }}</dd></div>
+  <div><dt>Date (UTC)</dt><dd>{{ r.generated_at | time }}</dd></div>
+  <div><dt>Analyst</dt><dd>{{ r.analyst }}</dd></div>
+  <div><dt>Severity</dt><dd>{{ r.severity }}</dd></div>
+  <div><dt>Category</dt><dd>{{ r.category }}</dd></div>
+</dl>
+
+{% if r.simulated_intel %}
+<p class="note">Demonstration report. The email is fictional and the reputation data is simulated.</p>
+{% endif %}
+
+<section class="banner {{ r.verdict }}">
+  <div>
+    <div class="verdict">{{ r.verdict }}</div>
+    {% if r.needs_review %}<span class="muted">Analyst review advised</span>{% endif %}
+  </div>
+  <div><h2>Executive summary</h2><p>{{ r.executive_summary }}</p></div>
+  <div class="scores">
+    <div><span class="muted nowrap">Rule score</span><b>{{ r.rule.score }}/100</b><span class="muted">{{ r.rule.verdict }}</span></div>
+    <div><span class="muted nowrap">AI confidence</span>
+      {% if r.ai %}<b>{{ r.ai.confidence }}%</b><span class="muted">{{ r.ai.verdict }}</span>
+      {% else %}<b>n/a</b><span class="muted nowrap">No AI verdict</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="row">
+  <section>
+    <h2>Message</h2>
+    <table class="kv">
+      <tr><td>Subject</td><td>{{ r.email.subject | shorten(120) }}</td></tr>
+      <tr><td>From</td><td>{{ r.email.sender | shorten(120) }}</td></tr>
+      {% if r.email.reply_to %}<tr><td>Reply-To</td><td>{{ r.email.reply_to | shorten(90) }}</td></tr>{% endif %}
+      <tr><td>Return-Path</td><td>{{ (r.email.return_path or "Missing") | shorten(90) }}</td></tr>
+      <tr><td>Sending IP</td><td>{{ r.email.sender_ip or "Internal only" }}</td></tr>
+      <tr><td>Authentication</td><td>
+        {% for name, result in (("SPF", r.auth.spf), ("DKIM", r.auth.dkim), ("DMARC", r.auth.dmarc)) %}
+        {{ name }} <span class="tag {{ auth_tone.get(result, 'none') }}">{{ result }}</span>{{ "," if not loop.last }}
+        {% endfor %}
+      </td></tr>
+    </table>
+  </section>
+  <section>
+    <h2>Timeline (UTC)</h2>
+    <table>
+      <tr><th>Time</th><th>Event</th></tr>
+      {% for event in r.timeline %}
+      <tr><td class="nowrap">{{ event.timestamp | time }}</td><td>{{ event.event | shorten(110) }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</div>
+
+<section>
+  <h2>{{ "Observed indicators" if r.verdict == "Clean" else "Indicators of compromise" }} (defanged)</h2>
+  {% if r.iocs %}
+  <table>
+    <tr><th>Type</th><th>Indicator</th><th>Seen as</th><th>Reputation</th><th>Source detail</th><th>Block?</th></tr>
+    {% for ioc in r.iocs[:max_iocs] %}
+    <tr>
+      <td>{{ ioc.type }}</td>
+      <td class="mono">{{ ioc.value | shorten(90) }}</td>
+      <td>{{ ioc.context | shorten(40) }}</td>
+      <td><span class="tag {{ tone.get(ioc.reputation, 'none') }}">{{ ioc.reputation }}</span></td>
+      <td>{% for i in ioc.intel %}{{ i.source }}: {{ i.detail }}{{ "; " if not loop.last }}{% else %}<span class="muted">No lookup</span>{% endfor %}</td>
+      <td>{{ "Recommended" if ioc.recommend_block else "No" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% if r.iocs | length > max_iocs %}<p class="muted">{{ r.iocs | length - max_iocs }} more in the JSON export.</p>{% endif %}
+  {% else %}<p class="muted">No external indicators were found.</p>{% endif %}
+</section>
+
+<div class="row">
+  <section>
+    <h2>Heuristic findings</h2>
+    {% if r.heuristics %}
+    <table>
+      <tr><th>Rule</th><th>Finding</th><th class="n">Points</th></tr>
+      {% for hit in r.heuristics[:max_hits] %}
+      <tr><td class="nowrap">{{ hit.rule_id }}</td><td><b>{{ hit.title }}.</b> {{ hit.evidence | shorten(150) }}</td><td class="n">{{ hit.points }}</td></tr>
+      {% endfor %}
+    </table>
+    {% if r.heuristics | length > max_hits %}<p class="muted">{{ r.heuristics | length - max_hits }} more in the JSON export.</p>{% endif %}
+    {% else %}<p class="muted">No rule fired.</p>{% endif %}
+  </section>
+  <section>
+    <h2>MITRE ATT&amp;CK mapping ({{ attack_version }})</h2>
+    {% if r.techniques %}
+    <table>
+      <tr><th>ID</th><th>Technique</th><th>Evidence</th></tr>
+      {% for t in r.techniques %}
+      <tr><td class="nowrap">{{ t.id }}</td><td>{{ t.name }}<br><span class="muted">{{ t.tactic }}</span></td><td>{{ t.rationale | shorten(130) }}</td></tr>
+      {% endfor %}
+    </table>
+    {% else %}<p class="muted">No techniques mapped.</p>{% endif %}
+  </section>
+</div>
+
+<section>
+  <h2>Analysis</h2>
+  <p>{{ r.explanation }}</p>
+  <p class="muted">Verdict basis: {{ r.verdict_basis }}. AI: {{ ai_usage(r.ai) or r.ai_status }}.</p>
+</section>
+
+<div class="three">
+  <section><h2>Actions taken</h2><ul>{% for a in r.actions_taken %}<li>{{ a }}</li>{% endfor %}</ul></section>
+  <section><h2>Recommended remediation</h2><ol>{% for a in r.recommended_actions %}<li>{{ a }}</li>{% endfor %}</ol></section>
+  <section><h2>Lessons learned</h2><ul>{% for a in r.lessons_learned %}<li>{{ a }}</li>{% endfor %}</ul></section>
+</div>
+
+<footer>
+  <span>{{ product }} {{ r.tool_version }}. Triage time {{ "%.2f" | format(r.triage_seconds) }} s. Sources: {% for name, status in r.intel_sources.items() %}{{ name }} ({{ status | lower }}){{ ", " if not loop.last }}{% endfor %}.</span>
+  <span class="nowrap">{{ r.tlp }}</span>
+</footer>
+</main>
+</body>
+</html>

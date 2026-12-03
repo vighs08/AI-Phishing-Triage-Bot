@@ -213,7 +213,7 @@ class Enricher:
         ]
         return EnrichmentOutcome(
             results=results,
-            sources=dict.fromkeys(ALL_SOURCES, "Simulated (demo data)"),
+            sources=dict.fromkeys(ALL_SOURCES, "Simulated"),
             simulated=True,
         )
 

@@ -135,7 +135,7 @@ def lookalike_domain(mail: ParsedEmail, config: AppConfig) -> Iterator[Finding]:
             yield Finding(
                 "IV-DOM-01", "Lookalike domain", Severity.HIGH, 30,
                 f"{defang_host(domain)} {reason}",
-                ("T1583.001", "T1684.001"), (domain, *urls),
+                ("T1583.001", "T1684.001", *(("T1566.002",) if urls else ())), (domain, *urls),
             )  # fmt: skip
 
 
@@ -177,7 +177,7 @@ def language(mail: ParsedEmail, config: AppConfig) -> Iterator[Finding]:
         ("IV-CNT-01", "Urgency or pressure", Severity.LOW, 10, settings.urgency_phrases, ()),
         (
             "IV-CNT-02", "Credential-harvesting language", Severity.MEDIUM, 15,
-            settings.credential_phrases, ("T1566.002",),
+            settings.credential_phrases, (),
         ),
         (
             "IV-CNT-03", "Payment or secrecy request", Severity.MEDIUM, 15,
@@ -229,6 +229,8 @@ RULES: tuple[Rule, ...] = (
     language,
     risky_attachments,
 )
+
+RULE_COUNT = 16  # distinct rule IDs above, checked by a test
 
 
 def run_heuristics(mail: ParsedEmail, config: AppConfig) -> list[HeuristicHit]:

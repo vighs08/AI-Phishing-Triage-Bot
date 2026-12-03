@@ -1,0 +1,103 @@
+# {{ product }} incident report: {{ r.verdict }}
+
+{% if r.simulated_intel %}
+> **Demonstration report.** The email is fictional and the reputation data is simulated.
+
+{% endif %}
+| Report ID | Date (UTC) | Analyst | Severity | Category | Marking |
+|---|---|---|---|---|---|
+| {{ r.report_id }} | {{ r.generated_at | time }} | {{ r.analyst | md }} | {{ r.severity }} | {{ r.category }} | {{ r.tlp }} |
+
+- **Rule score:** {{ r.rule.score }}/100 ({{ r.rule.verdict }})
+- **AI verdict:** {{ r.ai.verdict ~ ", " ~ r.ai.confidence ~ "% confidence" if r.ai else r.ai_status }}
+- **Basis:** {{ r.verdict_basis }}{{ ". Analyst review advised." if r.needs_review }}
+
+## Executive summary
+
+{{ r.executive_summary | md }}
+
+## Message
+
+| Field | Value |
+|---|---|
+| Subject | {{ r.email.subject | md }} |
+| From | {{ r.email.sender | md }} |
+| Reply-To | {{ (r.email.reply_to or "Not set") | md }} |
+| Return-Path | {{ (r.email.return_path or "Missing") | md }} |
+| Sending IP | {{ (r.email.sender_ip or "Internal only") | md }} |
+| SPF / DKIM / DMARC | {{ r.auth.spf }} / {{ r.auth.dkim }} / {{ r.auth.dmarc }} |
+| File SHA256 | `{{ r.email.sha256 }}` |
+
+## Timeline (UTC)
+
+| Time | Event | Source |
+|---|---|---|
+{% for event in r.timeline %}
+| {{ event.timestamp | time }} | {{ event.event | md }} | {{ event.source }} |
+{% endfor %}
+
+## {{ "Observed indicators" if r.verdict == "Clean" else "Indicators of compromise" }} (defanged)
+
+{% if r.iocs %}
+| Type | Indicator | Seen as | Reputation | Source detail | Block? |
+|---|---|---|---|---|---|
+{% for ioc in r.iocs %}
+| {{ ioc.type }} | {{ ioc.value | code }} | {{ ioc.context | md }} | {{ ioc.reputation }} | {% for i in ioc.intel %}{{ i.source }}: {{ i.detail | md }}{{ "; " if not loop.last }}{% else %}No lookup{% endfor %} | {{ "Recommended" if ioc.recommend_block else "No" }} |
+{% endfor %}
+{% else %}
+No external indicators were found.
+{% endif %}
+
+## Heuristic findings
+
+{% if r.heuristics %}
+| Rule | Finding | Evidence | Points |
+|---|---|---|---:|
+{% for hit in r.heuristics %}
+| {{ hit.rule_id }} | {{ hit.title }} | {{ hit.evidence | md }} | {{ hit.points }} |
+{% endfor %}
+{% else %}
+No rule fired.
+{% endif %}
+
+## MITRE ATT&CK mapping ({{ attack_version }})
+
+{% if r.techniques %}
+| ID | Technique | Tactic | Evidence |
+|---|---|---|---|
+{% for t in r.techniques %}
+| {{ t.id }} | {{ t.name }} | {{ t.tactic }} | {{ t.rationale | md }} |
+{% endfor %}
+{% else %}
+No techniques mapped.
+{% endif %}
+
+## Analysis
+
+{{ r.explanation | md }}
+
+{% if r.ai %}
+AI usage: {{ ai_usage(r.ai) }}
+
+{% endif %}
+## Actions taken
+
+{% for a in r.actions_taken %}
+- {{ a | md }}
+{% endfor %}
+
+## Recommended remediation
+
+{% for a in r.recommended_actions %}
+{{ loop.index }}. {{ a | md }}
+{% endfor %}
+
+## Lessons learned
+
+{% for a in r.lessons_learned %}
+- {{ a | md }}
+{% endfor %}
+
+---
+
+{{ product }} {{ r.tool_version }}. Triage time {{ "%.2f" | format(r.triage_seconds) }} s.
